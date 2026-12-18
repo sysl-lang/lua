@@ -16,7 +16,7 @@ import sysl.text.{from_cstring, from_utf8}
 
 // A literal's address, for a `const char *`. **Only a literal**: it is the one `string` that is
 // NUL-terminated.
-private z(s: string) -> *u8 = as_ptr(s.bytes)
+private z(s: string) -> *const u8 = as_ptr(s.bytes)
 
 
 private text_at(L: *State, idx: int) -> string
@@ -344,7 +344,7 @@ private formatted(L: *State) -> int
     luaL_error(L, z("%s=%d"), z("answer"), 42)
 
 private choose(L: *State) -> int
-    var names: [3]*u8 = [z("left"), z("right"), null]
+    var names: [3]*const u8 = [z("left"), z("right"), null]
 
     lua_pushinteger(L, luaL_checkoption(L, 1, z("right"), &names[0]))
 
@@ -583,11 +583,11 @@ buffers()
 // -- load, dump, readers and writers --------------------------------------------------------------
 
 private struct Source
-    data: *u8
+    data: *const u8
     len: usize
     given: bool
 
-private read_chunk(L: *State, ud: *u8, size: *usize) -> *u8
+private read_chunk(L: *State, ud: *u8, size: *usize) -> *const u8
     val s: *Source = ptr_cast(ud)
 
     if (*s).given
@@ -601,7 +601,7 @@ private read_chunk(L: *State, ud: *u8, size: *usize) -> *u8
 
     (*s).data
 
-private write_chunk(L: *State, p: *u8, sz: usize, ud: *u8) -> int
+private write_chunk(L: *State, p: *const u8, sz: usize, ud: *u8) -> int
     val out: *Buf[u8] = ptr_cast(ud)
 
     for i in 0..<sz do (*out).push(p[i])
@@ -851,7 +851,7 @@ allocators()
     lua_close(L)
     assert_eq(tally.bytes, 0, "and closing gives every byte back")
 
-private warn_into(ud: *u8, msg: *u8, tocont: int)
+private warn_into(ud: *u8, msg: *const u8, tocont: int)
     val out: *Buf[u8] = ptr_cast(ud)
     var i: usize = 0
 

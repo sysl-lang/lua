@@ -66,10 +66,10 @@ c const
 // that C can call; no `@export` is needed for any of them.
 type CFunction = *extern(*State) -> int
 type KFunction = *extern(*State, int, KContext) -> int
-type Reader = *extern(*State, *u8, *usize) -> *u8
-type Writer = *extern(*State, *u8, usize, *u8) -> int
+type Reader = *extern(*State, *u8, *usize) -> *const u8
+type Writer = *extern(*State, *const u8, usize, *u8) -> int
 type Alloc = *extern(*u8, *u8, usize, usize) -> *u8
-type WarnFunction = *extern(*u8, *u8, int) -> unit
+type WarnFunction = *extern(*u8, *const u8, int) -> unit
 type Hook = *extern(*State, *Debug) -> unit
 
 // ## Version and limits
@@ -244,10 +244,10 @@ extern lua_compare(L: *State, idx1: int, idx2: int, op: int) -> int
 extern lua_pushnil(L: *State)
 extern lua_pushnumber(L: *State, n: Number)
 extern lua_pushinteger(L: *State, n: Integer)
-extern lua_pushlstring(L: *State, s: *u8, len: usize) -> *u8
-extern lua_pushstring(L: *State, s: *u8) -> *u8
-extern lua_pushvfstring(L: *State, fmt: *u8, argp: va_list) -> *u8
-extern lua_pushfstring(L: *State, fmt: *u8, ...) -> *u8
+extern lua_pushlstring(L: *State, s: *const u8, len: usize) -> *u8
+extern lua_pushstring(L: *State, s: *const u8) -> *u8
+extern lua_pushvfstring(L: *State, fmt: *const u8, argp: va_list) -> *u8
+extern lua_pushfstring(L: *State, fmt: *const u8, ...) -> *u8
 extern lua_pushcclosure(L: *State, f: CFunction, n: int)
 extern lua_pushboolean(L: *State, b: int)
 extern lua_pushlightuserdata(L: *State, p: *u8)
@@ -255,13 +255,13 @@ extern lua_pushthread(L: *State) -> int
 
 // ## Get functions (Lua to stack)
 
-extern lua_getglobal(L: *State, name: *u8) -> int
+extern lua_getglobal(L: *State, name: *const u8) -> int
 extern lua_gettable(L: *State, idx: int) -> int
-extern lua_getfield(L: *State, idx: int, k: *u8) -> int
+extern lua_getfield(L: *State, idx: int, k: *const u8) -> int
 extern lua_geti(L: *State, idx: int, n: Integer) -> int
 extern lua_rawget(L: *State, idx: int) -> int
 extern lua_rawgeti(L: *State, idx: int, n: Integer) -> int
-extern lua_rawgetp(L: *State, idx: int, p: *u8) -> int
+extern lua_rawgetp(L: *State, idx: int, p: *const u8) -> int
 
 extern lua_createtable(L: *State, narr: int, nrec: int)
 extern lua_newuserdatauv(L: *State, sz: usize, nuvalue: int) -> *u8
@@ -270,13 +270,13 @@ extern lua_getiuservalue(L: *State, idx: int, n: int) -> int
 
 // ## Set functions (stack to Lua)
 
-extern lua_setglobal(L: *State, name: *u8)
+extern lua_setglobal(L: *State, name: *const u8)
 extern lua_settable(L: *State, idx: int)
-extern lua_setfield(L: *State, idx: int, k: *u8)
+extern lua_setfield(L: *State, idx: int, k: *const u8)
 extern lua_seti(L: *State, idx: int, n: Integer)
 extern lua_rawset(L: *State, idx: int)
 extern lua_rawseti(L: *State, idx: int, n: Integer)
-extern lua_rawsetp(L: *State, idx: int, p: *u8)
+extern lua_rawsetp(L: *State, idx: int, p: *const u8)
 extern lua_setmetatable(L: *State, objindex: int) -> int
 extern lua_setiuservalue(L: *State, idx: int, n: int) -> int
 
@@ -284,7 +284,7 @@ extern lua_setiuservalue(L: *State, idx: int, n: int) -> int
 
 extern lua_callk(L: *State, nargs: int, nresults: int, ctx: KContext, k: KFunction)
 extern lua_pcallk(L: *State, nargs: int, nresults: int, errfunc: int, ctx: KContext, k: KFunction) -> int
-extern lua_load(L: *State, reader: Reader, dt: *u8, chunkname: *u8, mode: *u8) -> int
+extern lua_load(L: *State, reader: Reader, dt: *u8, chunkname: *const u8, mode: *const u8) -> int
 extern lua_dump(L: *State, writer: Writer, data: *u8, strip: int) -> int
 
 // ## Coroutines
@@ -297,7 +297,7 @@ extern lua_isyieldable(L: *State) -> int
 // ## Warnings
 
 extern lua_setwarnf(L: *State, f: WarnFunction, ud: *u8)
-extern lua_warning(L: *State, msg: *u8, tocont: int)
+extern lua_warning(L: *State, msg: *const u8, tocont: int)
 
 // ## Garbage collection
 //
@@ -314,7 +314,7 @@ extern lua_error(L: *State) -> never
 extern lua_next(L: *State, idx: int) -> int
 extern lua_concat(L: *State, n: int)
 extern lua_len(L: *State, idx: int)
-extern lua_stringtonumber(L: *State, s: *u8) -> usize
+extern lua_stringtonumber(L: *State, s: *const u8) -> usize
 extern lua_getallocf(L: *State, ud: **u8) -> Alloc
 extern lua_setallocf(L: *State, f: Alloc, ud: *u8)
 extern lua_toclose(L: *State, idx: int)
@@ -355,9 +355,9 @@ c const
     DEBUG_I_CI:       usize = "offsetof(lua_Debug, i_ci)"
 
 extern lua_getstack(L: *State, level: int, ar: *Debug) -> int
-extern lua_getinfo(L: *State, what: *u8, ar: *Debug) -> int
-extern lua_getlocal(L: *State, ar: *Debug, n: int) -> *u8
-extern lua_setlocal(L: *State, ar: *Debug, n: int) -> *u8
+extern lua_getinfo(L: *State, what: *const u8, ar: *Debug) -> int
+extern lua_getlocal(L: *State, ar: *const Debug, n: int) -> *u8
+extern lua_setlocal(L: *State, ar: *const Debug, n: int) -> *u8
 extern lua_getupvalue(L: *State, funcindex: int, n: int) -> *u8
 extern lua_setupvalue(L: *State, funcindex: int, n: int) -> *u8
 extern lua_upvalueid(L: *State, fidx: int, n: int) -> *u8
@@ -372,7 +372,7 @@ extern lua_setcstacklimit(L: *State, limit: u32) -> int
 
 // One entry of a `luaL_setfuncs` array; the array ends with an entry whose `name` is null.
 struct Reg
-    name: *u8
+    name: *const u8
     func: CFunction
 
 // A file handle as the `io` library makes one: a `FILE *` and the function that closes it.
@@ -400,55 +400,55 @@ c const
     BUFFER_INIT_WORDS: usize = "(sizeof(((luaL_Buffer *)0)->init) + 7) / 8"
 
 extern luaL_checkversion_(L: *State, ver: Number, sz: usize)
-extern luaL_getmetafield(L: *State, obj: int, e: *u8) -> int
-extern luaL_callmeta(L: *State, obj: int, e: *u8) -> int
+extern luaL_getmetafield(L: *State, obj: int, e: *const u8) -> int
+extern luaL_callmeta(L: *State, obj: int, e: *const u8) -> int
 extern luaL_tolstring(L: *State, idx: int, len: *usize) -> *u8
 
-extern luaL_argerror(L: *State, arg: int, extramsg: *u8) -> never
-extern luaL_typeerror(L: *State, arg: int, tname: *u8) -> never
+extern luaL_argerror(L: *State, arg: int, extramsg: *const u8) -> never
+extern luaL_typeerror(L: *State, arg: int, tname: *const u8) -> never
 
 extern luaL_checklstring(L: *State, arg: int, l: *usize) -> *u8
-extern luaL_optlstring(L: *State, arg: int, def: *u8, l: *usize) -> *u8
+extern luaL_optlstring(L: *State, arg: int, def: *const u8, l: *usize) -> *u8
 extern luaL_checknumber(L: *State, arg: int) -> Number
 extern luaL_optnumber(L: *State, arg: int, def: Number) -> Number
 extern luaL_checkinteger(L: *State, arg: int) -> Integer
 extern luaL_optinteger(L: *State, arg: int, def: Integer) -> Integer
-extern luaL_checkstack(L: *State, sz: int, msg: *u8)
+extern luaL_checkstack(L: *State, sz: int, msg: *const u8)
 extern luaL_checktype(L: *State, arg: int, t: int)
 extern luaL_checkany(L: *State, arg: int)
 
-extern luaL_newmetatable(L: *State, tname: *u8) -> int
-extern luaL_setmetatable(L: *State, tname: *u8)
-extern luaL_testudata(L: *State, ud: int, tname: *u8) -> *u8
-extern luaL_checkudata(L: *State, ud: int, tname: *u8) -> *u8
+extern luaL_newmetatable(L: *State, tname: *const u8) -> int
+extern luaL_setmetatable(L: *State, tname: *const u8)
+extern luaL_testudata(L: *State, ud: int, tname: *const u8) -> *u8
+extern luaL_checkudata(L: *State, ud: int, tname: *const u8) -> *u8
 
 extern luaL_where(L: *State, lvl: int)
 
-extern luaL_error(L: *State, fmt: *u8, ...) -> never
+extern luaL_error(L: *State, fmt: *const u8, ...) -> never
 
-extern luaL_checkoption(L: *State, arg: int, def: *u8, lst: **u8) -> int
-extern luaL_fileresult(L: *State, stat: int, fname: *u8) -> int
+extern luaL_checkoption(L: *State, arg: int, def: *const u8, lst: *const *const u8) -> int
+extern luaL_fileresult(L: *State, stat: int, fname: *const u8) -> int
 extern luaL_execresult(L: *State, stat: int) -> int
 
 extern luaL_ref(L: *State, t: int) -> int
 extern luaL_unref(L: *State, t: int, ref_: int)
 
-extern luaL_loadfilex(L: *State, filename: *u8, mode: *u8) -> int
-extern luaL_loadbufferx(L: *State, buff: *u8, sz: usize, name: *u8, mode: *u8) -> int
-extern luaL_loadstring(L: *State, s: *u8) -> int
+extern luaL_loadfilex(L: *State, filename: *const u8, mode: *const u8) -> int
+extern luaL_loadbufferx(L: *State, buff: *const u8, sz: usize, name: *const u8, mode: *const u8) -> int
+extern luaL_loadstring(L: *State, s: *const u8) -> int
 extern luaL_newstate() -> *State
 extern luaL_len(L: *State, idx: int) -> Integer
-extern luaL_addgsub(b: *Buffer, s: *u8, p: *u8, r: *u8)
-extern luaL_gsub(L: *State, s: *u8, p: *u8, r: *u8) -> *u8
-extern luaL_setfuncs(L: *State, l: *Reg, nup: int)
-extern luaL_getsubtable(L: *State, idx: int, fname: *u8) -> int
-extern luaL_traceback(L: *State, L1: *State, msg: *u8, level: int)
-extern luaL_requiref(L: *State, modname: *u8, openf: CFunction, glb: int)
+extern luaL_addgsub(b: *Buffer, s: *const u8, p: *const u8, r: *const u8)
+extern luaL_gsub(L: *State, s: *const u8, p: *const u8, r: *const u8) -> *u8
+extern luaL_setfuncs(L: *State, l: *const Reg, nup: int)
+extern luaL_getsubtable(L: *State, idx: int, fname: *const u8) -> int
+extern luaL_traceback(L: *State, L1: *State, msg: *const u8, level: int)
+extern luaL_requiref(L: *State, modname: *const u8, openf: CFunction, glb: int)
 
 extern luaL_buffinit(L: *State, B: *Buffer)
 extern luaL_prepbuffsize(B: *Buffer, sz: usize) -> *u8
-extern luaL_addlstring(B: *Buffer, s: *u8, l: usize)
-extern luaL_addstring(B: *Buffer, s: *u8)
+extern luaL_addlstring(B: *Buffer, s: *const u8, l: usize)
+extern luaL_addstring(B: *Buffer, s: *const u8)
 extern luaL_addvalue(B: *Buffer)
 extern luaL_pushresult(B: *Buffer)
 extern luaL_pushresultsize(B: *Buffer, sz: usize)

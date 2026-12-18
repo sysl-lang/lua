@@ -1,18 +1,18 @@
 // Lua 5.4 for sysl: run a script, read what it left, and hand it sysl functions to call.
 //
 //     dependencies {
-//       lua { git = "github.com/sysl-lang/lua", version = "0.1.0" }
+//       lua { git = "github.com/sysl-lang/lua", version = "0.1.1" }
 //     }
 //
-// The coordinate is identity rather than a URL, and the version is the tag `v0.1.0` here. The module
+// The coordinate is identity rather than a URL, and the version is the tag `v0.1.1` here. The module
 // a program imports is `sh.sysl.lua`.
 
 package {
   name    = "lua"
-  version = "0.1.0"
+  version = "0.1.1"
 
   // The compiler this was written against and the only one it is known to build with.
-  sysl = "0.11.5"
+  sysl = "0.21.0"
 }
 
 // **Lua is VENDORED, and that is a claim about where it runs.** Lua is written to be embedded in

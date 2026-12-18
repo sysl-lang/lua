@@ -35,7 +35,7 @@ lua_pop(L: *State, n: int) = lua_settop(L, -n - 1)
 
 lua_newtable(L: *State) = lua_createtable(L, 0, 0)
 
-lua_register(L: *State, n: *u8, f: CFunction)
+lua_register(L: *State, n: *const u8, f: CFunction)
     lua_pushcfunction(L, f)
     lua_setglobal(L, n)
 
@@ -74,16 +74,16 @@ lua_setuservalue(L: *State, idx: int) -> int = lua_setiuservalue(L, idx, 1)
 luaL_checkversion(L: *State) = luaL_checkversion_(L, Number(LUA_VERSION_NUM), LUAL_NUMSIZES)
 
 luaL_checkstring(L: *State, n: int) -> *u8 = luaL_checklstring(L, n, null)
-luaL_optstring(L: *State, n: int, d: *u8) -> *u8 = luaL_optlstring(L, n, d, null)
+luaL_optstring(L: *State, n: int, d: *const u8) -> *u8 = luaL_optlstring(L, n, d, null)
 luaL_typename(L: *State, i: int) -> *u8 = lua_typename(L, lua_type(L, i))
 
-luaL_dofile(L: *State, f: *u8) -> bool = luaL_loadfile(L, f) != 0 || lua_pcall(L, 0, LUA_MULTRET, 0) != 0
-luaL_dostring(L: *State, s: *u8) -> bool = luaL_loadstring(L, s) != 0 || lua_pcall(L, 0, LUA_MULTRET, 0) != 0
+luaL_dofile(L: *State, f: *const u8) -> bool = luaL_loadfile(L, f) != 0 || lua_pcall(L, 0, LUA_MULTRET, 0) != 0
+luaL_dostring(L: *State, s: *const u8) -> bool = luaL_loadstring(L, s) != 0 || lua_pcall(L, 0, LUA_MULTRET, 0) != 0
 
-luaL_getmetatable(L: *State, n: *u8) -> int = lua_getfield(L, LUA_REGISTRYINDEX, n)
+luaL_getmetatable(L: *State, n: *const u8) -> int = lua_getfield(L, LUA_REGISTRYINDEX, n)
 
-luaL_loadfile(L: *State, f: *u8) -> int = luaL_loadfilex(L, f, null)
-luaL_loadbuffer(L: *State, s: *u8, sz: usize, n: *u8) -> int = luaL_loadbufferx(L, s, sz, n, null)
+luaL_loadfile(L: *State, f: *const u8) -> int = luaL_loadfilex(L, f, null)
+luaL_loadbuffer(L: *State, s: *const u8, sz: usize, n: *const u8) -> int = luaL_loadbufferx(L, s, sz, n, null)
 
 luaL_pushfail(L: *State) = lua_pushnil(L)
 
